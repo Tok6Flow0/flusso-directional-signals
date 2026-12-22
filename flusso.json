@@ -1,0 +1,44 @@
+{
+  "schema": "flusso.strategy/v1",
+  "name": "Directional Signals",
+  "summary": "Trade one perpetual, one side, when funding reaches an extreme on two or more exchanges at once.",
+  "kind": "strategy",
+  "version": "1.0.0",
+  "markets": [
+    "crypto-perpetuals"
+  ],
+  "venues": {
+    "reads": [
+      "gate",
+      "bybit",
+      "cryptocom",
+      "kraken",
+      "kucoin",
+      "okx",
+      "vest",
+      "mexc"
+    ],
+    "trades": [
+      "gate",
+      "bybit",
+      "cryptocom",
+      "kraken",
+      "kucoin",
+      "okx"
+    ]
+  },
+  "decision": "rules",
+  "prompt": "STRATEGY.md",
+  "views": {
+    "rules": "strategy/rules.md",
+    "pseudocode": "strategy/pseudocode.md",
+    "arithmetic": "strategy/arithmetic.md",
+    "flow": "strategy/flow.md"
+  },
+  "evidence": [],
+  "author": {
+    "name": "Flusso",
+    "url": "https://flusso.stream"
+  },
+  "license": "MIT"
+}
