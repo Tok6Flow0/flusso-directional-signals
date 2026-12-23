@@ -2,7 +2,7 @@
   "schema": "flusso.strategy/v1",
   "name": "Directional Signals",
   "summary": "Trade one perpetual, one side, when funding reaches an extreme on two or more exchanges at once.",
-  "kind": "strategy",
+  "kind": "prompt",
   "version": "1.0.0",
   "markets": [
     "crypto-perpetuals"
