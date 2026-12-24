@@ -5,7 +5,17 @@ This is a trace of [STRATEGY.md](../STRATEGY.md). Apply the run and venue limits
 ```text
 reconcile_prior_orders_fills_and_positions()
 handle_recovery_and_exits_first()
-A = unused_allocation_after_exposure_and_reservations()
+policy = read_current_policy_and_effective_allocation()
+funds = simulated_balances_if_paper_else_getVenueFunds()
+if blocked_mode_or_invalid_policy_or_zero_cap(): return exact_reason()
+
+function budget(venues):
+    require fresh_complete_funds_and_permissions(venues)
+    local = floor_cents(0.90 * net_spendable_once_per_venue(funds, venues))
+    A = sum_distinct(local)
+    if allocation_assigned: A = min(A, unused_cap_after_exposure_and_orders())
+    return A, local
+
 require current_account_limits_and_authorized_route()
 reject_stale_or_incomplete_candidates()
 
@@ -20,7 +30,8 @@ for each underlying with no duplicate and no current strategy position:
         if score < 0.5 or cannot_attach_both_exits: continue
         side = buy if rate < 0 else sell
         stop, target = tick_rounded_owner_levels_or_defaults(side)
-        B = min(0.10 * A, directional_cap, margin_cap, depth_cap, venue_cap)
+        A, local = budget([venue])
+        B = min(0.10 * A, directional_cap, owner_leg_cap, margin_cap(local), depth_cap, venue_cap)
         R = min(0.0025 * A, remaining_risk)
         lots = floor(min(B / lot_value, R / loss_per_lot_including_costs))
         if valid(lots, stop, target): keep(venue, side, lots, stop, target)
@@ -28,6 +39,7 @@ for each underlying with no duplicate and no current strategy position:
 if no candidates: return rejection_reasons()
 rank_by_hourly_magnitude_confirmations_freshness_stability_depth_ids()
 recheck_and_reserve_best()
+if live and missing_hold_receipt(): release_unused_holds_and_stop()
 submit_limit_with_stop_and_target()
 verify_protection_for_every_fill_or_reduce_only_close()
 on_exit_or_confirmed_loss_of_signal:
@@ -36,4 +48,4 @@ on_exit_or_confirmed_loss_of_signal:
 record_confirmed_quantities_costs_and_remaining_exposure()
 ```
 
-Every submission uses a stable intent and distinct keys for separate actions. On timeout, reconcile before retrying. Cancel unfilled entry quantities by 30 seconds, sooner if conditions fail, and check late fills before releasing funds.
+Use one idempotency key per request, including one for a whole batch. Apply owner caps when set. Exclude a candidate with invalid funds and continue ranking others. On timeout, reconcile before retrying. Cancel unfilled entry quantities by 30 seconds, sooner if conditions fail, and check late fills before releasing funds.
