@@ -1,50 +1,39 @@
-# Directional Signals: pseudocode
+# Directional Signals decision loop
 
-The decision loop from [`STRATEGY.md`](../STRATEGY.md), written so it can be traced line by line. It describes the logic. It is not an executable program.
+This is a trace of [STRATEGY.md](../STRATEGY.md). Apply the run and venue limits before each submission.
 
+```text
+reconcile_prior_orders_fills_and_positions()
+handle_recovery_and_exits_first()
+A = unused_allocation_after_exposure_and_reservations()
+require current_account_limits_and_authorized_route()
+reject_stale_or_incomplete_candidates()
+
+for each underlying with no duplicate and no current strategy position:
+    extreme = distinct_venues_with(abs(rate) >= own_p95 > 0)
+    group = same_sign_group_with_at_least_two(extreme)
+    if conflicting_groups or group is empty: continue
+    for venue in eligible_confirming_venues(group):
+        if hours_at_extreme > 24 or flips_24h >= 6: continue
+        score = 0.9 if count(group at or above 1.25 * own_p95) >= 2 else 0.6
+        if abs(mark - index) / index > 0.005: score -= 0.2
+        if score < 0.5 or cannot_attach_both_exits: continue
+        side = buy if rate < 0 else sell
+        stop, target = tick_rounded_owner_levels_or_defaults(side)
+        B = min(0.10 * A, directional_cap, margin_cap, depth_cap, venue_cap)
+        R = min(0.0025 * A, remaining_risk)
+        lots = floor(min(B / lot_value, R / loss_per_lot_including_costs))
+        if valid(lots, stop, target): keep(venue, side, lots, stop, target)
+
+if no candidates: return rejection_reasons()
+rank_by_hourly_magnitude_confirmations_freshness_stability_depth_ids()
+recheck_and_reserve_best()
+submit_limit_with_stop_and_target()
+verify_protection_for_every_fill_or_reduce_only_close()
+on_exit_or_confirmed_loss_of_signal:
+    reconcile_remaining_position_close_and_cancel_orphan_exits()
+
+record_confirmed_quantities_costs_and_remaining_exposure()
 ```
-every scan:
-    ranked = perpetuals sorted by absolute funding rate, highest first
 
-    for market in ranked:
-        if market is a prediction, equity, index, or leveraged-token contract: continue
-        if already_holding(same underlying): continue
-
-        confirming = []
-        for venue in venues_listing(market.underlying):
-            r = read(venue, market)                      # funding, p95, hours at extreme, flips
-            if r.price_age > 15 minutes or r.funding_age > 2 hours: continue
-            if r.funding_rate is missing: continue
-            if abs(r.funding_rate) >= r.p95_abs_funding:
-                confirming.append(r)
-
-        same_sign = largest group in confirming sharing one funding sign
-        if count(same_sign) < 2: continue                # one venue is noise
-
-        tradable = [r in same_sign
-                    if r.venue in owner_connected_trading_venues
-                    and r.hours_at_extreme <= 24
-                    and r.flips_24h < 6
-                    and supports_stop_and_target(r.venue)]
-        if tradable is empty: continue
-
-        pick = best of tradable by abs funding, then freshness, then stability, then liquidity
-        side = BUY if pick.funding_rate < 0 else SELL
-
-        confidence = 0.9 if all same_sign are well above p95 else 0.6
-        if mark_disagrees_with_index(pick): confidence -= penalty
-        if confidence < 0.5: continue
-
-        open(pick.venue, market, side,
-             size        = owner_limit(),
-             stop_loss   = owner_stop(),
-             take_profit = owner_target())
-        return
-
-    report("nothing qualified", count(ranked), reasons)
-
-for each open position:
-    r = read(position.venue, position.market)
-    if sign(r.funding_rate) != sign at entry      : close("funding flipped")
-    if venues_still_extreme_same_sign() < 2       : close("confirmation lost")
-```
+Every submission uses a stable intent and distinct keys for separate actions. On timeout, reconcile before retrying. Cancel unfilled entry quantities by 30 seconds, sooner if conditions fail, and check late fills before releasing funds.

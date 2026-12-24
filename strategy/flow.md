@@ -1,22 +1,37 @@
-# Directional Signals: decision flow
+# Directional Signals order flow
+
+The [machine-readable flow](../flow.json) includes the data sources, account inputs and venue outputs for the [procedure](../STRATEGY.md).
 
 ```mermaid
 flowchart TD
-    A[Rank perpetuals by absolute funding] --> B[Read each venue's rate<br/>and its own 95th percentile]
-    B --> C{Two or more venues<br/>at their extreme, same sign?}
-    C -- No --> Z[No signal]
-    C -- Yes --> D{Extreme is 24h old or less<br/>on a venue you can trade?}
-    D -- No --> Z
-    D -- Yes --> E{Fewer than 6 sign flips in 24h?}
-    E -- No --> Z
-    E -- Yes --> F{Already holding<br/>this underlying?}
-    F -- Yes --> Z
-    F -- No --> G{Funding negative?}
-    G -- Yes --> H[Buy]
-    G -- No --> I[Sell]
-    H --> J[Attach stop-loss and take-profit]
-    I --> J
-    J --> K{Funding flipped, or fewer than<br/>two venues still extreme?}
-    K -- No --> K2[Hold] --> K
-    K -- Yes --> L[Close]
+    n0["Reconcile before entry"]
+    n1{"Fresh prices and funding?"}
+    n2["Compare absolute funding to venue p95"]
+    n3{"Two independent venues agree?"}
+    n4{"Fresh and stable enough to enter?"}
+    n5["Size whole lots from loss at stop"]
+    n6{"Both exits and funded depth available?"}
+    n7{"Which way is funding?"}
+    n8["Submit a bracketed limit buy"]
+    n9["Submit a bracketed limit sell"]
+    n10["Verify protection and manage exits"]
+    n11["Record orders, fills and remaining exposure"]
+    n12["Record the failed check"]
+    n0 --> n1
+    n1 -->|yes| n2
+    n1 -->|fail closed| n12
+    n2 --> n3
+    n3 -->|yes| n4
+    n3 -->|fewer than two| n12
+    n4 -->|yes| n5
+    n4 -->|stale| n12
+    n5 --> n6
+    n6 -->|yes| n7
+    n6 -->|rejected| n12
+    n7 -->|negative| n8
+    n7 -->|positive| n9
+    n8 --> n10
+    n9 --> n10
+    n10 --> n11
+    n11 -->|next scan| n0
 ```
