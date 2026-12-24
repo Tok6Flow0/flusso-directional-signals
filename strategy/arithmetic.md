@@ -1,48 +1,26 @@
-# Directional Signals: the arithmetic
+# Directional Signals calculations
 
-## The threshold belongs to the venue
+Compare each venue’s absolute funding rate with its own 95th percentile. Use the supplied percentile or the nearest-rank value from 30 complete days of payouts at the same interval. A ratio of 1 qualifies.
 
-```
-extreme(venue, market) = abs(funding_rate) ≥ p95(abs(funding_rate) history on that venue)
-```
+| Venue | Funding | Absolute p95 | Magnitude / p95 |
+| --- | ---: | ---: | ---: |
+| A | −0.090% | 0.060% | 1.50 |
+| B | −0.075% | 0.060% | 1.25 |
 
-The 95th percentile is taken from the venue's own history for that market. A rate of 0.05% can be ordinary on one exchange and a once-a-month reading on another. Measuring each venue against itself is what makes two venues comparable.
-
-## Agreement
-
-```
-confirming = venues where extreme(venue, market) is true
-agree      = confirming venues that share one sign
-signal     = count(agree) ≥ 2
-```
-
-## Recency and stability
-
-```
-hours_at_extreme ≤ 24      on the venue traded
-sign_flips_24h   <  6      on the venue traded
-```
-
-## Direction
-
-```
-funding < 0  →  shorts pay longs  →  BUY
-funding > 0  →  longs pay shorts  →  SELL
-```
-
-While the position is open it also receives funding, because it sits on the side being paid. That income is reported beside the price return and never added into it.
+Both rates are negative, so the order is a buy. Both ratios reach 1.25, giving a score of 0.9. Deduct 0.2 if the mark differs from the positive index by more than 0.5%. The minimum score is 0.5.
 
 ## Worked example
 
-These numbers illustrate the rule. They are not a record of any signal.
+```text
+unused allocation A = $10,000
+notional cap B      = 10% × A = $1,000
+planned loss R      = 0.25% × A = $25
+entry / stop / target = $100 / $98.50 / $103
+lot value V         = $100 × 1 unit = $100
+loss per lot D      = $1.50 price risk + $0.20 friction = $1.70
+whole lots          = floor(min(B / V, R / D)) = 10
+```
 
-| Venue | Funding rate | 95th percentile | At extreme? | Hours there | Flips in 24h |
-| --- | --- | --- | --- | --- | --- |
-| A | −0.085% | 0.060% | Yes | 5 | 0 |
-| B | −0.071% | 0.055% | Yes | 3 | 1 |
-| C | −0.020% | 0.050% | No | | 2 |
-| D | +0.010% | 0.045% | No | | 4 |
+At ten lots the planned loss is $17 and the notional is $1,000. A tighter $12 risk limit reduces the order to seven lots with $11.90 planned loss. Recompute after tick rounding. For a short, the stop belongs above entry and the target below.
 
-Two venues are at their extreme and both are negative, so the signal stands. Funding is negative, so the trade is a buy. Venue A has the larger print, the extreme is 5 hours old, and the sign has not flipped: the order goes to A, with the owner's stop and target attached.
-
-If venue B falls back below 0.055% an hour later, only one venue remains at its extreme and the position closes.
+These examples use hypothetical inputs. See the [order procedure](../STRATEGY.md) and [Bybit’s funding calculation](https://www.bybit.com/en/help-center/article/Funding-fee-calculation).
