@@ -1,9 +1,9 @@
 {
   "schema": "flusso.strategy/v1",
   "name": "Directional Signals",
-  "summary": "Trade one perpetual, one side, when funding reaches an extreme on two or more exchanges at once.",
+  "summary": "Trade a funding extreme confirmed by two venues with a risk-sized limit order, stop and target.",
   "kind": "prompt",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "markets": [
     "crypto-perpetuals"
   ],
@@ -35,7 +35,8 @@
     "rules": "strategy/rules.md",
     "pseudocode": "strategy/pseudocode.md",
     "arithmetic": "strategy/arithmetic.md",
-    "flow": "strategy/flow.md"
+    "flow": "strategy/flow.md",
+    "pine": "strategy/indicator.pine"
   },
   "evidence": [],
   "author": {
