@@ -23,15 +23,19 @@ A strong rate helps select the market. The distance to the stop and the cost of 
 | **Screen** | Two or more independent venues at or above their own absolute funding p95, with the same sign. Skip conflicting groups. |
 | **Quality** | At most 24 hours at the extreme, fewer than six sign changes in 24 hours and confidence at least 0.5. |
 | **Direction** | Negative funding buys long. Positive funding sells short. Rank by hourly magnitude, confirmations, freshness, sign stability and depth. |
-| **Size** | Limit notional to 10% of unused allocation and planned loss to 0.25%. Use the smaller resulting lot count subject to tighter limits. |
+| **Auto** | Keep 10% of spendable funds free on each selected venue. Sum the remaining amounts and apply any smaller unused allocation to get A. |
+| **Size** | Limit notional to 10% of A and planned loss to 0.25%. Use the smaller resulting lot count subject to tighter limits. |
 | **Orders** | Submit one limit order with both stop and target attached. Missing levels default to 1.5% adverse and 3% favorable. |
 | **Exit** | Check actual fill protection. Close on stop, target, zero or reversed funding, or fewer than two fresh confirmations. Reconcile to flat. |
 
 ## Run the procedure
 
-1. Open [Directional Signals in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-directional-signals) and fork version 2.0.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
-2. Select the account and execution mode. Confirm the strategy allocation, venue permissions, cadence and risk limits. Validate the draft and check the runner supports attached stops, targets and reduce-only closes.
-3. On a qualifying run, check the order receipt against actual fills. The procedure uses the active execution route. Loading the document leaves account permissions unchanged.
+1. Open [Directional Signals in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-directional-signals) and fork version 2.1.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
+2. Select the account, validate the strategy and choose Auto sizing. One confirming venue must be funded and support both attached exits. The other confirmation can come from a separate market feed.
+3. Choose the AI runner, cadence and risk limits. Enable the intended mode. In Live, an authorized runner submits qualifying orders. Paper uses simulated balances and fills. Smart Risk can restrict a run to paper or signals.
+4. Check the first receipt for the budget, binding constraint, order state and confirmed fills. Only the selected trading venue contributes to size. A second confirmation adds no collateral.
+
+Auto uses the current account’s spendable funds when no strategy allocation is assigned. An explicit zero cap stops new entries. A failed balance or policy read is a blocker. [See the calculations](strategy/arithmetic.md) for a worked example.
 
 ## TradingView
 

@@ -1,9 +1,9 @@
 {
   "schema": "flusso.strategy/v1",
   "name": "Directional Signals",
-  "summary": "Trade a funding extreme confirmed by two venues with a risk-sized limit order, stop and target.",
+  "summary": "Size one perpetual from funded stop risk and enter with attached exits when two venues confirm extreme funding.",
   "kind": "prompt",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "markets": [
     "crypto-perpetuals"
   ],
