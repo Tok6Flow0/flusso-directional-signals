@@ -1,0 +1,36 @@
+//@version=6
+// Directional Signals • companion to STRATEGY.md • MIT
+// Paste into TradingView's Pine Editor, save, and add to a chart.
+// In Settings → Inputs, select every external plot before enabling the study.
+// The initial Close choices are placeholders. Use time-aligned plots that emit
+// na on missing or stale observations. Recreate alerts after changing inputs.
+// This chart computes one screen. The agent checks the full universe, balances,
+// account limits, depth and live fills separately. An alert places no orders.
+indicator("Flusso · Directional Signals", overlay = false, precision = 5)
+bound = input.bool(false, "All external plots are mapped", tooltip = "Leave off until each source uses its named series.")
+
+// Choose two independent venues for the same perpetual. For each venue,
+// supply the signed rate and its positive 95th percentile of absolute rates
+// using the same interval and units. A value of 1.0 below means exactly p95.
+rateA = input.source(close, "A signed funding")
+p95A = input.source(close, "A absolute funding p95")
+rateB = input.source(close, "B signed funding")
+p95B = input.source(close, "B absolute funding p95")
+
+// Signed ratios retain direction. Two negative extremes pay the long.
+// Missing rates and nonpositive thresholds produce gaps in the plots.
+valid = bound and not na(rateA) and not na(rateB) and p95A > 0 and p95B > 0
+ratioA = valid ? rateA / p95A : na
+ratioB = valid ? rateB / p95B : na
+buy = valid and ratioA <= -1 and ratioB <= -1
+sell = valid and ratioA >= 1 and ratioB >= 1
+plot(ratioA, "A relative funding", color = color.teal, style = plot.style_linebr)
+plot(ratioB, "B relative funding", color = color.orange, style = plot.style_linebr)
+hline(1, "Short threshold")
+hline(-1, "Long threshold")
+plot(valid ? (buy ? 1 : sell ? -1 : 0) : na, "Buy (+1) or sell (-1)", display = display.data_window)
+
+// Alert only on a new confirmed state. The agent still checks all venues for
+// conflicting signs, elapsed time, confidence, risk size and both exits.
+alertcondition(barstate.isconfirmed and buy and not buy[1], "Long", "Two negative extremes. Check long entry and protection.")
+alertcondition(barstate.isconfirmed and sell and not sell[1], "Short", "Two positive extremes. Check short entry and protection.")
