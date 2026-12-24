@@ -1,5 +1,7 @@
 # Directional Signals rules
 
+Before sizing, use the [research guide](research.md). Check for halts and releases. Verify the stop reference, liquidation distance and fresh exit depth before calculating the lot count.
+
 | Step | Decision |
 | --- | --- |
 | **Scope** | One crypto perpetual on one confirming venue. Check the same underlying across all account positions and pending orders. |

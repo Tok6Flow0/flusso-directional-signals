@@ -1,5 +1,5 @@
 //@version=6
-// Directional Signals • 2.1.0 companion to STRATEGY.md • MIT
+// Directional Signals • 2.2.0 companion to STRATEGY.md • MIT
 // Paste into TradingView's Pine Editor, save, and add to a chart.
 // In Settings → Inputs, select every external plot before enabling the study.
 // The initial Close choices are placeholders. Use time-aligned plots that emit
@@ -8,6 +8,8 @@
 // account limits, depth and live fills separately. An alert places no orders.
 // A confirming feed does not add funds to the execution account.
 // The agent checks lot risk and attached exits after this signal fires.
+// News and notices are checked outside Pine. See research.md.
+// Recheck post-release depth and the venue stop reference before sizing.
 indicator("Flusso · Directional Signals", overlay = false, precision = 5)
 bound = input.bool(false, "All external plots are mapped", tooltip = "Leave off until each source uses its named series.")
 

@@ -1,9 +1,9 @@
 {
   "schema": "flusso.strategy/v1",
   "name": "Directional Signals",
-  "summary": "Size one perpetual from funded stop risk and enter with attached exits when two venues confirm extreme funding.",
+  "summary": "Compare extreme funding across venues, verify post-event liquidity and size one protected perpetual trade from the account’s stop risk.",
   "kind": "prompt",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "markets": [
     "crypto-perpetuals"
   ],

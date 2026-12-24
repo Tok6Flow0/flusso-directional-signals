@@ -23,13 +23,18 @@ for each underlying with no duplicate and no current strategy position:
     extreme = distinct_venues_with(abs(rate) >= own_p95 > 0)
     group = same_sign_group_with_at_least_two(extreme)
     if conflicting_groups or group is empty: continue
+    leads = optional_news_once(underlying, hours=72, limit=5)
     for venue in eligible_confirming_venues(group):
+        if unresolved_halt_or_contract_change(venue, leads): continue
+        if release_intervened() and not post_release_depth(venue): continue
         if hours_at_extreme > 24 or flips_24h >= 6: continue
         score = 0.9 if count(group at or above 1.25 * own_p95) >= 2 else 0.6
         if abs(mark - index) / index > 0.005: score -= 0.2
         if score < 0.5 or cannot_attach_both_exits: continue
         side = buy if rate < 0 else sell
         stop, target = tick_rounded_owner_levels_or_defaults(side)
+        if not stop_precedes_liquidation_at_venue_trigger(stop, venue): continue
+        require_fresh_entry_and_exit_depth_after_research(venue)
         A, local = budget([venue])
         B = min(0.10 * A, directional_cap, owner_leg_cap, margin_cap(local), depth_cap, venue_cap)
         R = min(0.0025 * A, remaining_risk)

@@ -24,7 +24,7 @@
     {"id":"fresh","kind":"condition","title":"Fresh prices and funding?","group":"read","detail":["Current data within 60 seconds","Funding history refreshed within 2 hours","Execution books within 30 seconds"]},
     {"id":"level","kind":"compute","title":"Compare absolute funding to venue p95","group":"read"},
     {"id":"agree","kind":"condition","title":"Two independent venues agree?","emphasis":"key","group":"decide","detail":["Same sign at or above each threshold","Reject simultaneous extremes in both directions"]},
-    {"id":"lasting","kind":"condition","title":"Fresh and stable enough to enter?","group":"decide","detail":["At most 24 hours and fewer than six flips","Confidence at least 0.5 and no duplicate"]},
+    {"id":"lasting","kind":"condition","title":"Fresh and stable enough to enter?","group":"decide","detail":["At most 24 hours and fewer than six flips","Confidence at least 0.5 and no duplicate","Check events and stop trigger basis","Require post-release depth after a shock"]},
     {"id":"size","kind":"size","title":"Size lots from funded risk at stop","group":"guard","detail":["Keep 10% free per venue and cap A by unused allocation","Risk up to 0.25% of A","Cap notional at 10% and apply tighter limits"],"in":["signal","size"]},
     {"id":"limits","kind":"risk","title":"Both exits and funded depth available?","group":"guard","in":["order","limits"],"detail":["Use configured levels or 1.5% stop and 3% target"]},
     {"id":"side","kind":"condition","title":"Which way is funding?","group":"trade","out":["negative","positive"]},

@@ -13,7 +13,7 @@
 
 A funding payment can be unusual on one venue and routine on another. Compare each rate with its own history. When at least two independent venues agree, take the receiving side on one venue with a stop and a target.
 
-A strong rate helps select the market. The distance to the stop and the cost of exiting determine how many lots fit.
+Imagine the two rates agree just before a CPI release. Eight seconds later the funding signal still qualifies, but the bids at the exit have thinned. The [release-day walkthrough](strategy/research.md) shows how to check the news clock, price a smaller order and verify the stop before entry.
 
 ## Trading rules
 
@@ -30,7 +30,7 @@ A strong rate helps select the market. The distance to the stop and the cost of 
 
 ## Run the procedure
 
-1. Open [Directional Signals in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-directional-signals) and fork version 2.1.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
+1. Open [Directional Signals in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-directional-signals) and fork version 2.2.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
 2. Select the account, validate the strategy and choose Auto sizing. One confirming venue must be funded and support both attached exits. The other confirmation can come from a separate market feed.
 3. Choose the AI runner, cadence and risk limits. Enable the intended mode. In Live, an authorized runner submits qualifying orders. Paper uses simulated balances and fills. Smart Risk can restrict a run to paper or signals.
 4. Check the first receipt for the budget, binding constraint, order state and confirmed fills. Only the selected trading venue contributes to size. A second confirmation adds no collateral.
@@ -50,6 +50,7 @@ Enable **All external plots are mapped** last. Select the study’s alert condit
 | File | Purpose |
 | --- | --- |
 | [STRATEGY.md](STRATEGY.md) | Full order, recovery and exit procedure |
+| [Research](strategy/research.md) | News queries, free calendars and an execution example |
 | [Rules](strategy/rules.md) | Entry and management checks |
 | [Calculations](strategy/arithmetic.md) | Sizing formulas and worked examples |
 | [Pseudocode](strategy/pseudocode.md) | Decision loop |
